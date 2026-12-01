@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, "feat/**" ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install OpenCV
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libopencv-dev ninja-build
+
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Ninja
+          -DCMAKE_BUILD_TYPE=Release
+          -DHHTS_BUILD_CLI=ON
+          -DHHTS_BUILD_EXAMPLES=ON
+          -DHHTS_BUILD_TESTS=ON
+          -DHHTS_BUILD_BENCHMARKS=ON
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Run Tests
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Smoke Test CLI
+        run: ./build/hhts_cli --input samples/247012.jpg --superpixels 500 --no-gui --output build/test_out.png
+
+  build-and-test-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup vcpkg OpenCV
+        uses: lukka/run-vcpkg@v11
+        with:
+          vcpkgGitCommitId: "b1b19307e2d2ec1eefbdb7ea069de7d4bcd31f01"
+          vcpkgArguments: "opencv4[core,imgproc,imgcodecs,highgui]:x64-windows"
+
+      - name: Configure
+        run: >
+          cmake -S . -B build
+          -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
+          -DHHTS_BUILD_CLI=ON
+          -DHHTS_BUILD_EXAMPLES=ON
+          -DHHTS_BUILD_TESTS=ON
+          -DHHTS_BUILD_BENCHMARKS=ON
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Run Tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Smoke Test CLI
+        run: .\build\Release\hhts_cli.exe --input samples\247012.jpg --superpixels 500 --no-gui --output build\test_out.png

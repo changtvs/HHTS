@@ -1,2 +1,34 @@
-build
-.vscode
+# Build directories
+build/
+build*/
+out/
+cmake-build-*/
+
+# CMake presets / local config
+CMakeUserPresets.json
+
+# IDE / editor files
+.vscode/
+.idea/
+.vs/
+*.user
+*.suo
+*.sln.docstates
+*.swp
+*.swo
+*~
+
+# Compiled artifacts
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dll
+*.dylib
+*.exe
+*.pdb
+
+# OS files
+.DS_Store
+Thumbs.db
